@@ -78,7 +78,8 @@ footer{text-align:center;color:var(--ink-soft);font-size:13px;padding:0 16px 32p
       <input id="paid" name="paid" maxlength="60" autocomplete="off" required>
 
       <button class="primary" id="create" type="submit">Create voucher</button>
-      <button class="secondary" id="again" type="button" hidden>Download the PDF again</button>
+      <button class="primary" id="inncopy" type="button" hidden>Download the inn copy to print and file</button>
+      <button class="secondary" id="again" type="button" hidden>Download the guest's PDF again</button>
       <button class="secondary" id="fresh" type="button" hidden>Start a new voucher</button>
       <div class="msg" id="msg" role="status"></div>
     </form>
@@ -90,6 +91,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:13px;padding:0 16px 32p
     <ol class="steps">
       <li>Only press Create once you have taken payment. Each press makes a new voucher number.</li>
       <li>Attach the PDF to your email to the buyer. They can print it or show it on their phone.</li>
+      <li>Download the inn copy, print it and put it in the gift voucher file.</li>
       <li>When a guest brings one in, check the number against the voucher emails before taking it off the bill.</li>
     </ol>
   </section>
@@ -243,6 +245,56 @@ function savePdf(d){
   pdf.setProperties({title:`${INN.name} gift voucher ${d.number}`, author: INN.name});
   pdf.save(`Shard Riverside gift voucher ${d.number}.pdf`);
 }
+function innCopy(d){
+  // A4 portrait: the voucher at the top, the inn's record and a redemption table below
+  const A = document.createElement("canvas"); A.width = 2480; A.height = 3508;
+  const g = A.getContext("2d");
+  g.fillStyle = C.paper; g.fillRect(0,0,A.width,A.height);
+  g.fillStyle = C.river; g.font = `600 44px ${BODY}`; g.textAlign = "center";
+  g.fillText("INN COPY  ·  KEEP IN THE GIFT VOUCHER FILE", A.width/2, 150);
+  const vw = 1960, vh = vw * H / W, vx = (A.width - vw)/2, vy = 200;
+  g.drawImage(cv, vx, vy, vw, vh);
+  g.strokeStyle = C.hairline; g.lineWidth = 3; g.strokeRect(vx, vy, vw, vh);
+
+  let y = vy + vh + 150;
+  g.textAlign = "left"; g.fillStyle = C.river; g.font = `500 76px ${DISPLAY}`;
+  g.fillText("RECORD", vx, y); y += 40;
+  g.fillRect(vx, y, vw, 4); y += 90;
+  const rows = [["Voucher no.", d.number],["Value", d.amount],["To", d.to],["From", d.from],
+    ["Buyer's contact", d.buyer || "—"],["Paid by", d.paid],["Issued by", d.issuedby],["Issued", d.issued],["Valid until", d.expires]];
+  rows.forEach(([k,v])=>{
+    g.fillStyle = C.inkSoft; g.font = `400 46px ${BODY}`; g.fillText(k, vx, y);
+    g.fillStyle = C.ink; g.font = `600 50px ${BODY}`; g.fillText(v, vx + 560, y);
+    y += 70;
+  });
+
+  y += 60;
+  g.fillStyle = C.river; g.font = `500 76px ${DISPLAY}`; g.fillText("REDEMPTIONS", vx, y); y += 40;
+  g.fillRect(vx, y, vw, 4); y += 20;
+  const cols = [["Date", 0], ["Amount used", 420], ["Balance left", 860], ["Bill / table", 1300], ["Initials", 1660]];
+  const rh = 100;
+  g.fillStyle = C.inkSoft; g.font = `600 40px ${BODY}`;
+  cols.forEach(([t,x])=> g.fillText(t, vx + x + 10, y + 70));
+  y += rh;
+  g.strokeStyle = C.inkSoft; g.lineWidth = 2;
+  for(let i=0;i<4;i++){
+    g.beginPath(); g.moveTo(vx, y + rh*i); g.lineTo(vx+vw, y + rh*i); g.stroke();
+  }
+  g.beginPath(); g.moveTo(vx, y + rh*4); g.lineTo(vx+vw, y + rh*4); g.stroke();
+  cols.slice(1).forEach(([,x])=>{ g.beginPath(); g.moveTo(vx+x, y-rh); g.lineTo(vx+x, y+rh*4); g.stroke(); });
+  g.strokeRect(vx, y-rh, vw, rh*5);
+
+  y += rh*4 + 90;
+  g.fillStyle = C.inkSoft; g.font = `400 40px ${BODY}`;
+  g.fillText("Before taking a voucher off a bill, check the number matches this copy and the voucher email.", vx, y);
+  g.fillText("When the balance reaches £0, write USED across this page and keep it on file.", vx, y + 60);
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({orientation:"portrait", unit:"mm", format:"a4"});
+  pdf.addImage(A.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 210, 297);
+  pdf.setProperties({title:`Inn copy - gift voucher ${d.number}`, author: INN.name});
+  pdf.save(`INN COPY - Shard gift voucher ${d.number}.pdf`);
+}
 function say(text, kind){ const m = $("msg"); m.className = "msg " + kind; m.innerHTML = text; }
 
 $("f").addEventListener("submit", async e => {
@@ -268,14 +320,16 @@ $("f").addEventListener("submit", async e => {
     say("We couldn't record the voucher, so it hasn't been made. Check the internet connection and press Create voucher again.", "err");
     return;
   }
+  Object.assign(d, {buyer:$("buyer").value.trim(), issuedby, paid});
   current = d; draw(d); savePdf(d);
-  $("create").hidden = true; $("again").hidden = false; $("fresh").hidden = false;
-  say(`Voucher <strong>${d.number}</strong> for <strong>${d.amount}</strong> is recorded and the PDF has downloaded. Attach it to your email to the buyer.`, "ok");
+  $("create").hidden = true; $("inncopy").hidden = false; $("again").hidden = false; $("fresh").hidden = false;
+  say(`Voucher <strong>${d.number}</strong> for <strong>${d.amount}</strong> is recorded and the PDF has downloaded. Attach it to your email to the buyer, then download the inn copy below, print it and put it in the gift voucher file.`, "ok");
 });
 $("again").addEventListener("click", ()=> current && savePdf(current));
+$("inncopy").addEventListener("click", ()=> current && innCopy(current));
 $("fresh").addEventListener("click", ()=>{
   $("f").reset(); current = null; $("create").hidden = false; $("create").disabled = false;
-  $("again").hidden = true; $("fresh").hidden = true; $("msg").className = "msg"; refresh();
+  $("again").hidden = true; $("inncopy").hidden = true; $("fresh").hidden = true; $("msg").className = "msg"; refresh();
 });
 ["amount","to","from","message"].forEach(id => $(id).addEventListener("input", refresh));
 
