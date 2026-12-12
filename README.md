@@ -10,9 +10,9 @@ This repo is **public**: never put keys, prices still under discussion or anythi
 | | |
 |---|---|
 | Business | The Shard Riverside Inn |
-| Live | https://shard-offers.netlify.app |
+| Live | https://shard-offers.netlify.app (gift voucher maker for managers: `/voucher/`, not linked from the offers page) |
 | Code | https://github.com/nigeltaziker-stack/shard-offers (this repo is the master copy) |
-| Database | Supabase: none (static page) |
+| Database | Supabase: none (static page). Gift vouchers are logged with Netlify Forms (form `gift-voucher-log`) |
 | Hosting | Netlify, builds on every push to `main` |
 | Deploy | Edit `index.html` → push to `main`. |
 | Register | [App Register](https://claude.ai/artifact/6pqSygechuWbGeeRjKaj9D) |

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Shard Riverside Gift Vouchers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<script src="jspdf.umd.min.js"></script>
+<style>
+:root{--river:#1A5A78;--river-deep:#0F3F55;--paper:#FBF8F2;--ink:#1F2A30;--ink-soft:#4A5358;--hairline:#C9D6DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.5}
+header{background:var(--river);color:#fff;text-align:center;padding:26px 16px 22px}
+header img{width:min(240px,62vw);display:block;margin:0 auto 10px}
+header p{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;letter-spacing:.32em;text-transform:uppercase}
+main{max-width:1100px;margin:0 auto;padding:24px 18px 48px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:380px minmax(0,1fr);align-items:start}}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:30px;margin:0 0 4px}
+.help{color:var(--ink-soft);font-size:15px;margin:0 0 18px}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 5px}
+label small{font-weight:400;color:var(--ink-soft)}
+input,textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#fff;border:1.5px solid #9fb3bd;border-radius:4px;padding:10px 12px}
+input:focus,textarea:focus{outline:3px solid var(--river);outline-offset:1px;border-color:var(--river)}
+textarea{min-height:84px;resize:vertical}
+.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-soft)}.money input{padding-left:28px}
+.count{font-size:13px;color:var(--ink-soft);text-align:right;margin-top:3px}
+button{font:inherit;font-weight:600;font-size:17px;border-radius:4px;padding:13px 16px;cursor:pointer;width:100%;margin-top:20px;border:1.5px solid var(--river)}
+button.primary{background:var(--river);color:#fff}
+button.primary:hover{background:var(--river-deep)}
+button.secondary{background:transparent;color:var(--river);margin-top:10px}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:4px;font-size:15px;display:none}
+.msg.ok{display:block;background:#e6f0f4;border:1px solid var(--river)}
+.msg.err{display:block;background:#fbeaea;border:1px solid #a33}
+.preview h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:22px;margin:0 0 8px}
+.preview canvas{width:100%;height:auto;display:block;border:1px solid var(--hairline);box-shadow:0 2px 10px rgba(15,63,85,.12);background:var(--paper)}
+.steps{color:var(--ink-soft);font-size:14.5px;margin:14px 0 0;padding-left:20px}
+.steps li{margin-bottom:4px}
+footer{text-align:center;color:var(--ink-soft);font-size:13px;padding:0 16px 32px;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<header>
+  <img src="heron-white.svg" alt="Shard Riverside">
+  <p>Gift vouchers</p>
+</header>
+
+<main>
+  <section>
+    <h1>Make a gift voucher</h1>
+    <p class="help">Fill this in, then press <strong>Create voucher</strong>. It gives the voucher its own number, keeps a record of it and downloads a PDF you can attach to an email.</p>
+
+    <form id="f" novalidate>
+      <label for="amount">Value</label>
+      <div class="money"><span>£</span><input id="amount" name="amount" inputmode="decimal" placeholder="50.00" autocomplete="off" required></div>
+
+      <label for="to">To <small>(who the voucher is for)</small></label>
+      <input id="to" name="to" maxlength="60" placeholder="e.g. Margaret and John" autocomplete="off" required>
+
+      <label for="from">From <small>(who bought it)</small></label>
+      <input id="from" name="from" maxlength="60" placeholder="e.g. Sarah" autocomplete="off" required>
+
+      <label for="message">Message <small>(optional)</small></label>
+      <textarea id="message" name="message" maxlength="160" placeholder="e.g. Happy Christmas. Have a lovely meal by the river."></textarea>
+      <div class="count"><span id="mcount">0</span> / 160</div>
+
+      <label for="buyer">Buyer's email or phone <small>(for our records, not printed)</small></label>
+      <input id="buyer" name="buyer" maxlength="100" autocomplete="off">
+
+      <label for="issuedby">Issued by <small>(your name)</small></label>
+      <input id="issuedby" name="issuedby" maxlength="40" autocomplete="off" required>
+
+      <label for="paid">How was it paid? <small>(e.g. card on till, bank transfer)</small></label>
+      <input id="paid" name="paid" maxlength="60" autocomplete="off" required>
+
+      <button class="primary" id="create" type="submit">Create voucher</button>
+      <button class="primary" id="inncopy" type="button" hidden>Download the inn copy to print and file</button>
+      <button class="secondary" id="again" type="button" hidden>Download the guest's PDF again</button>
+      <button class="secondary" id="fresh" type="button" hidden>Start a new voucher</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </section>
+
+  <section class="preview" aria-label="Voucher preview">
+    <h2>Preview</h2>
+    <canvas id="v" width="2480" height="1748" role="img" aria-label="Preview of the gift voucher"></canvas>
+    <ol class="steps">
+      <li>Only press Create once you have taken payment. Each press makes a new voucher number.</li>
+      <li>Attach the PDF to your email to the buyer. They can print it or show it on their phone.</li>
+      <li>Download the inn copy, print it and put it in the gift voucher file.</li>
+      <li>When a guest brings one in, check the number against the voucher emails before taking it off the bill.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>The Shard Riverside Inn · Est. 1766</footer>
+
+<!-- Hidden copy of the log form so Netlify can see its fields when the site is built -->
+<form name="gift-voucher-log" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field"><input name="voucher"><input name="amount"><input name="to"><input name="from">
+  <textarea name="message"></textarea><input name="buyer"><input name="issuedby"><input name="paid">
+  <input name="issued"><input name="expires">
+</form>
+
+<script>
+/* ---- The inn's details: change them here ---- */
+const INN = {
+  name: "The Shard Riverside Inn",
+  address: "Old Bridge Lane, Hambleton FY6 9BT",
+  phone: "01253 700208",
+  web: "shardriversideinn.co.uk",
+  validMonths: 12
+};
+
+const C = {river:"#1A5A78", paper:"#FBF8F2", ink:"#1F2A30", inkSoft:"#4A5358", hairline:"#C9D6DC", white:"#FFFFFF"};
+const DISPLAY = '"Cormorant Garamond", Georgia, serif';
+const BODY = '"Source Serif 4", Georgia, serif';
+const W = 2480, H = 1748;           // A5 landscape at 300 dpi
+const cv = document.getElementById("v"), ctx = cv.getContext("2d");
+const $ = id => document.getElementById(id);
+let heron = null, current = null;
+
+function fmtDate(d){ return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}); }
+function addMonths(d,n){ const x=new Date(d); const day=x.getDate(); x.setMonth(x.getMonth()+n); if(x.getDate()<day) x.setDate(0); return x; }
+function money(v){
+  const n = parseFloat(String(v).replace(/[£,\s]/g,""));
+  if(!isFinite(n) || n<=0) return null;
+  return n % 1 === 0 ? "£" + n.toLocaleString("en-GB") : "£" + n.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function newNumber(d){
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no 0/O or 1/I
+  const r = crypto.getRandomValues(new Uint32Array(4));
+  let s = ""; for(const x of r) s += abc[x % abc.length];
+  const yy = String(d.getFullYear()).slice(2), mm = String(d.getMonth()+1).padStart(2,"0");
+  return `SR-${yy}${mm}-${s}`;
+}
+
+function spaced(text, x, y, spacing, align){
+  // letter-spaced text, centred or left aligned
+  const chars = [...text];
+  const widths = chars.map(c => ctx.measureText(c).width);
+  const total = widths.reduce((a,b)=>a+b,0) + spacing*(chars.length-1);
+  let cx = align === "center" ? x - total/2 : x;
+  ctx.textAlign = "left";
+  chars.forEach((c,i)=>{ ctx.fillText(c, cx, y); cx += widths[i] + spacing; });
+  return total;
+}
+function wrap(text, maxW){
+  const words = text.split(/\s+/).filter(Boolean), lines = [];
+  let line = "";
+  for(const w of words){
+    const t = line ? line + " " + w : w;
+    if(ctx.measureText(t).width > maxW && line){ lines.push(line); line = w; } else line = t;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+
+function draw(d){
+  ctx.fillStyle = C.paper; ctx.fillRect(0,0,W,H);
+  // thin river frame
+  ctx.strokeStyle = C.river; ctx.lineWidth = 6; ctx.strokeRect(60,60,W-120,H-120);
+
+  // river band with the white heron
+  const bandH = 470;
+  ctx.fillStyle = C.river; ctx.fillRect(60,60,W-120,bandH);
+  if(heron){ const lh = 300, lw = lh * heron.width / heron.height; ctx.drawImage(heron, (W-lw)/2, 60 + (bandH-lh)/2 - 20, lw, lh); }
+  ctx.fillStyle = C.white; ctx.font = `500 50px ${DISPLAY}`; ctx.textBaseline = "alphabetic";
+  spaced("EST. 1766", W/2, 60 + bandH - 40, 16, "center");
+
+  // GIFT VOUCHER with rules each side
+  ctx.fillStyle = C.river; ctx.font = `500 104px ${DISPLAY}`;
+  const tw = spaced("GIFT VOUCHER", W/2, 700, 15, "center");
+  ctx.fillRect(W/2 - tw/2 - 260, 664, 210, 5); ctx.fillRect(W/2 + tw/2 + 50, 664, 210, 5);
+
+  // value
+  ctx.fillStyle = C.ink; ctx.textAlign = "center";
+  ctx.font = `600 190px ${DISPLAY}`;
+  ctx.fillText(d.amount || "£—", W/2, 900);
+
+  // to / from
+  ctx.font = `400 58px ${BODY}`;
+  const to = d.to || "Name", from = d.from || "Name";
+  ctx.fillStyle = C.inkSoft; const lt = "To  ", lf = "     ·     From  ";
+  ctx.font = `400 54px ${BODY}`;
+  const wLt = ctx.measureText(lt).width, wLf = ctx.measureText(lf).width;
+  ctx.font = `600 64px ${DISPLAY}`;
+  const wTo = ctx.measureText(to).width, wFr = ctx.measureText(from).width;
+  let x = W/2 - (wLt + wTo + wLf + wFr)/2, y = 1015;
+  ctx.textAlign = "left";
+  ctx.font = `400 54px ${BODY}`; ctx.fillStyle = C.inkSoft; ctx.fillText(lt, x, y); x += wLt;
+  ctx.font = `600 64px ${DISPLAY}`; ctx.fillStyle = C.ink; ctx.fillText(to, x, y); x += wTo;
+  ctx.font = `400 54px ${BODY}`; ctx.fillStyle = C.inkSoft; ctx.fillText(lf, x, y); x += wLf;
+  ctx.font = `600 64px ${DISPLAY}`; ctx.fillStyle = C.ink; ctx.fillText(from, x, y);
+
+  // message
+  ctx.textAlign = "center";
+  if(d.message){
+    ctx.font = `italic 500 62px ${DISPLAY}`; ctx.fillStyle = C.ink;
+    const lines = wrap("“" + d.message + "”", 1800).slice(0,3);
+    lines.forEach((l,i)=> ctx.fillText(l, W/2, 1110 + i*72));
+  }
+
+  // details row
+  const rowY = 1345;
+  ctx.fillStyle = C.hairline; ctx.fillRect(220, rowY-90, W-440, 3);
+  const cols = [["VOUCHER NO.", d.number || "Given when created"],["ISSUED", d.issued],["VALID UNTIL", d.expires]];
+  cols.forEach(([k,v],i)=>{
+    const cx = 220 + (W-440) * (i*2+1)/6;
+    ctx.fillStyle = C.river; ctx.font = `600 34px ${BODY}`; spaced(k, cx, rowY-20, 5, "center");
+    ctx.fillStyle = C.ink; ctx.font = `600 50px ${BODY}`; ctx.textAlign = "center"; ctx.fillText(v, cx, rowY+48);
+  });
+
+  // terms
+  ctx.fillStyle = C.inkSoft; ctx.font = `400 34px ${BODY}`; ctx.textAlign = "center";
+  ctx.fillText(`To be spent at ${INN.name}. Please mention your voucher when you book and bring it with you, printed or on your phone.`, W/2, 1490);
+  ctx.fillText(`Valid for ${INN.validMonths} months from the date of issue. Can be used over more than one visit. No cash alternative.`, W/2, 1540);
+
+  // footer
+  ctx.fillStyle = C.hairline; ctx.fillRect(220, 1590, W-440, 3);
+  ctx.fillStyle = C.inkSoft; ctx.font = `400 34px ${BODY}`;
+  ctx.textAlign = "left"; ctx.fillText(`${INN.address}  ·  ${INN.phone}  ·  ${INN.web}`, 220, 1648);
+  ctx.textAlign = "right"; ctx.fillText(`${INN.name} · Est. 1766`, W-220, 1648);
+  ctx.textAlign = "left";
+}
+
+function readForm(){
+  const now = new Date();
+  return {
+    amount: money($("amount").value), to: $("to").value.trim(), from: $("from").value.trim(),
+    message: $("message").value.trim().replace(/\s+/g," "),
+    issued: fmtDate(now), expires: fmtDate(addMonths(now, INN.validMonths)), number: ""
+  };
+}
+function refresh(){ if(!current) draw(readForm()); $("mcount").textContent = $("message").value.length; }
+
+function savePdf(d){
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({orientation:"landscape", unit:"mm", format:"a5"});
+  pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 148);
+  pdf.setProperties({title:`${INN.name} gift voucher ${d.number}`, author: INN.name});
+  pdf.save(`Shard Riverside gift voucher ${d.number}.pdf`);
+}
+function innCopy(d){
+  // A4 portrait: the voucher at the top, the inn's record and a redemption table below
+  const A = document.createElement("canvas"); A.width = 2480; A.height = 3508;
+  const g = A.getContext("2d");
+  g.fillStyle = C.paper; g.fillRect(0,0,A.width,A.height);
+  g.fillStyle = C.river; g.font = `600 44px ${BODY}`; g.textAlign = "center";
+  g.fillText("INN COPY  ·  KEEP IN THE GIFT VOUCHER FILE", A.width/2, 150);
+  const vw = 1960, vh = vw * H / W, vx = (A.width - vw)/2, vy = 200;
+  g.drawImage(cv, vx, vy, vw, vh);
+  g.strokeStyle = C.hairline; g.lineWidth = 3; g.strokeRect(vx, vy, vw, vh);
+
+  let y = vy + vh + 150;
+  g.textAlign = "left"; g.fillStyle = C.river; g.font = `500 76px ${DISPLAY}`;
+  g.fillText("RECORD", vx, y); y += 40;
+  g.fillRect(vx, y, vw, 4); y += 90;
+  const rows = [["Voucher no.", d.number],["Value", d.amount],["To", d.to],["From", d.from],
+    ["Buyer's contact", d.buyer || "—"],["Paid by", d.paid],["Issued by", d.issuedby],["Issued", d.issued],["Valid until", d.expires]];
+  rows.forEach(([k,v])=>{
+    g.fillStyle = C.inkSoft; g.font = `400 46px ${BODY}`; g.fillText(k, vx, y);
+    g.fillStyle = C.ink; g.font = `600 50px ${BODY}`; g.fillText(v, vx + 560, y);
+    y += 70;
+  });
+
+  y += 60;
+  g.fillStyle = C.river; g.font = `500 76px ${DISPLAY}`; g.fillText("REDEMPTIONS", vx, y); y += 40;
+  g.fillRect(vx, y, vw, 4); y += 20;
+  const cols = [["Date", 0], ["Amount used", 420], ["Balance left", 860], ["Bill / table", 1300], ["Initials", 1660]];
+  const rh = 100;
+  g.fillStyle = C.inkSoft; g.font = `600 40px ${BODY}`;
+  cols.forEach(([t,x])=> g.fillText(t, vx + x + 10, y + 70));
+  y += rh;
+  g.strokeStyle = C.inkSoft; g.lineWidth = 2;
+  for(let i=0;i<4;i++){
+    g.beginPath(); g.moveTo(vx, y + rh*i); g.lineTo(vx+vw, y + rh*i); g.stroke();
+  }
+  g.beginPath(); g.moveTo(vx, y + rh*4); g.lineTo(vx+vw, y + rh*4); g.stroke();
+  cols.slice(1).forEach(([,x])=>{ g.beginPath(); g.moveTo(vx+x, y-rh); g.lineTo(vx+x, y+rh*4); g.stroke(); });
+  g.strokeRect(vx, y-rh, vw, rh*5);
+
+  y += rh*4 + 90;
+  g.fillStyle = C.inkSoft; g.font = `400 40px ${BODY}`;
+  g.fillText("Before taking a voucher off a bill, check the number matches this copy and the voucher email.", vx, y);
+  g.fillText("When the balance reaches £0, write USED across this page and keep it on file.", vx, y + 60);
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({orientation:"portrait", unit:"mm", format:"a4"});
+  pdf.addImage(A.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 210, 297);
+  pdf.setProperties({title:`Inn copy - gift voucher ${d.number}`, author: INN.name});
+  pdf.save(`INN COPY - Shard gift voucher ${d.number}.pdf`);
+}
+function say(text, kind){ const m = $("msg"); m.className = "msg " + kind; m.innerHTML = text; }
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = readForm();
+  const issuedby = $("issuedby").value.trim(), paid = $("paid").value.trim();
+  const missing = [];
+  if(!d.amount) missing.push("the value"); if(!d.to) missing.push("who it's to"); if(!d.from) missing.push("who it's from");
+  if(!issuedby) missing.push("your name"); if(!paid) missing.push("how it was paid");
+  if(missing.length){ say("Please fill in " + missing.join(", ") + ".", "err"); return; }
+
+  $("create").disabled = true; say("Creating the voucher…", "ok");
+  d.number = newNumber(new Date());
+  const body = new URLSearchParams({"form-name":"gift-voucher-log", voucher:d.number, amount:d.amount, to:d.to, from:d.from,
+    message:d.message, buyer:$("buyer").value.trim(), issuedby, paid, issued:d.issued, expires:d.expires});
+  let logged = false;
+  try{
+    const r = await fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body});
+    logged = r.ok;
+  }catch(_){ logged = false; }
+  if(!logged){
+    $("create").disabled = false;
+    say("We couldn't record the voucher, so it hasn't been made. Check the internet connection and press Create voucher again.", "err");
+    return;
+  }
+  Object.assign(d, {buyer:$("buyer").value.trim(), issuedby, paid});
+  current = d; draw(d); savePdf(d);
+  $("create").hidden = true; $("inncopy").hidden = false; $("again").hidden = false; $("fresh").hidden = false;
+  say(`Voucher <strong>${d.number}</strong> for <strong>${d.amount}</strong> is recorded and the PDF has downloaded. Attach it to your email to the buyer, then download the inn copy below, print it and put it in the gift voucher file.`, "ok");
+});
+$("again").addEventListener("click", ()=> current && savePdf(current));
+$("inncopy").addEventListener("click", ()=> current && innCopy(current));
+$("fresh").addEventListener("click", ()=>{
+  $("f").reset(); current = null; $("create").hidden = false; $("create").disabled = false;
+  $("again").hidden = true; $("inncopy").hidden = true; $("fresh").hidden = true; $("msg").className = "msg"; refresh();
+});
+["amount","to","from","message"].forEach(id => $(id).addEventListener("input", refresh));
+
+(async function init(){
+  try{
+    await Promise.all([
+      document.fonts.load(`600 100px "Cormorant Garamond"`), document.fonts.load(`500 100px "Cormorant Garamond"`),
+      document.fonts.load(`italic 500 60px "Cormorant Garamond"`), document.fonts.load(`400 40px "Source Serif 4"`),
+      document.fonts.load(`600 40px "Source Serif 4"`)
+    ]);
+  }catch(_){}
+  heron = new Image(); heron.src = "heron-white.svg";
+  try{ await heron.decode(); }catch(_){ heron = null; }
+  refresh();
+})();
+</script>
+</body>
+</html>
